@@ -91,6 +91,8 @@ Built-in profiling helpers (off by default).
 | `particles` | Particle view distance scaling |
 | `recipe` | Recipe lookup optimization |
 | `shaders` | Shader replacements |
+| `tickingblocks` | Ticking blocks GC reduction |
+| `weatherwind` | Weather wind speed throttle |
 
 ## Configuration
 
@@ -113,7 +115,9 @@ Created automatically on first startup. Default config:
   "BackgroundMaxFps": 20,
   "PreciseFramePacingEnabled": true,
   "GuiManagerNoLinqEnabled": true,
-  "GuiManagerInputNoLinqEnabled": false
+  "GuiManagerInputNoLinqEnabled": false,
+  "WeatherWindOptimizations": true,
+  "TickingBlocksOptimizations": true
 }
 ```
 
@@ -127,6 +131,8 @@ Created automatically on first startup. Default config:
 | `PreciseFramePacingEnabled` | `true` | Hybrid frame pacing when VSync is off |
 | `GuiManagerNoLinqEnabled` | `true` | LINQ-free GUI render iteration |
 | `GuiManagerInputNoLinqEnabled` | `false` | No-LINQ input patches (enable only if no conflicting UI mods) |
+| `WeatherWindOptimizations` | `true` | Throttle wind speed lookups from every frame to every 4th frame |
+| `TickingBlocksOptimizations` | `true` | Reuse BlockPos in particle tick loop to reduce GC pressure |
 
 All changes require a game restart.
 

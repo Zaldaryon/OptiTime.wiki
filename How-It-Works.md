@@ -22,15 +22,19 @@ Screen-space ambient occlusion uses a kernel of random samples to estimate occlu
 
 The vanilla blur shader uses 17 taps in a single pass. OptiTime reduces this to 9 taps using paired texture samples (sampling between two texels to get a weighted average of both in a single fetch). The result is visually identical but uses roughly half the texture reads.
 
+### Liquid Droplets (`chunkliquid.fsh`)
+
+The vanilla droplet hash function uses `sin()` for pseudo-random number generation, which is expensive on GPUs. OptiTime replaces it with a `fract()`-based hash that produces equivalent visual distribution at a fraction of the cost. Active in most non-desert, non-frozen biomes whenever water is visible.
+
 ## Code optimizations
 
 All code optimizations use Harmony patches applied at startup. Each one targets a specific performance bottleneck identified through profiling.
 
 ### Dynamic Lights
 
-**Target:** `ClientMain` light rendering pipeline
+**Target:** `SystemRenderPlayerEffects.onBeforeRender`
 
-Vanilla processes all dynamic lights every frame regardless of distance. OptiTime culls lights that are beyond the player's view distance, skipping their contribution to the lighting pass entirely. The culling threshold scales with the configured view distance.
+Vanilla scans a 120-block radius for light-emitting entities every frame and uses LINQ to sort them. OptiTime reduces the search radius to 35-60 blocks (scaled by view distance) and replaces the LINQ sort with an allocation-free partial selection sort. Uses direct field access via `FieldRefAccess` for zero-overhead instance field reads.
 
 ### Entity Animations
 
@@ -52,9 +56,9 @@ Vanilla's occlusion culling system has overhead that isn't always justified. Opt
 
 ### Chunk Tesselation
 
-**Target:** `ClientSystemTesselateChunks` upload pipeline
+**Target:** `ChunkTesselatorManager.OnBeforeFrame` upload budget
 
-Vanilla uploads a fixed number of chunk meshes per frame. OptiTime makes this adaptive based on the actual queue size (both normal and priority queues). When the queue is small, it uploads more aggressively to keep the world looking complete. When the queue is large (heavy exploration or teleporting), it throttles to prevent frame drops. Multi-tier: 4x boost at 50-150 queued, normal at 150+, emergency throttle at 300+.
+Vanilla uploads chunk meshes using a fixed multiplier of 3 in the budget formula. OptiTime replaces this constant with an adaptive multiplier via a transpiler: 4x boost when queue is 50-150 (helps berry bushes and block entities), normal at low queue, throttle at 150+, emergency throttle at 300+. Frame time pressure further scales the multiplier to prevent frame drops during heavy loading.
 
 ### Ambient Sounds
 
@@ -98,6 +102,18 @@ All three layers revalidate against vanilla logic to ensure correctness. If anot
 **Target:** Frame rate cap when window is unfocused
 
 When the game window loses focus, OptiTime drops the frame rate cap to a configurable value (default 20 FPS). This reduces CPU/GPU usage when the game is in the background.
+
+### Weather Wind
+
+**Target:** `WeatherSystemClient.OnRenderFrame` wind speed lookups
+
+Vanilla calls `GetWindSpeedAt` twice per frame through a slow-access path involving region lookups and locks. The results are already lerp-smoothed, making per-frame updates redundant. OptiTime throttles these lookups to every 4th frame — the smoothed values continue updating every frame with the cached target.
+
+### Ticking Blocks
+
+**Target:** `SystemClientTickingBlocks.onOffThreadParticleTick` BlockPos allocations
+
+Vanilla allocates a new `BlockPos` for every ticking block on every particle tick (~30Hz). With 1000-3000 ticking blocks (water, vegetation, torches), this creates 30K-90K heap allocations per second. OptiTime reuses a single `BlockPos` via `Set()` instead of `new`, eliminating the GC pressure entirely.
 
 ### Frame Pacing
 
