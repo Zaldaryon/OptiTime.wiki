@@ -121,6 +121,12 @@ Vanilla allocates a new `BlockPos` for every ticking block on every particle tic
 
 Vanilla uses a simple `Thread.Sleep` for frame limiting, which has ~15ms granularity on Windows. OptiTime replaces this with a hybrid approach: sleep for the bulk of the wait time, then yield/spin for the remainder. This produces much more consistent frame times and eliminates the micro-stutter that coarse sleep causes.
 
+### TranslationService Thread-Safety Fix
+
+**Target:** `TranslationService.HasTranslation` — `notFound` HashSet
+
+Vanilla tracks missing translation keys in a plain `HashSet<string>` to deduplicate "lang key not found" log messages. However, the game calls `CreativeTab.CreateSearchCache` on a background thread during world load, which ends up calling `HasTranslation` and writing to that `HashSet` concurrently with the main thread. Since `HashSet` is not thread-safe, this causes an `InvalidOperationException` crash on some mod configurations. OptiTime replaces the `HashSet.Add` call with a `ConcurrentDictionary.TryAdd` via transpiler — same semantics, zero crash risk. This fix is always active and has no config toggle.
+
 ## Safety model
 
 ### At startup
