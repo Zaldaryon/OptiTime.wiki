@@ -127,6 +127,24 @@ Vanilla uses a simple `Thread.Sleep` for frame limiting, which has ~15ms granula
 
 Vanilla tracks missing translation keys in a plain `HashSet<string>` to deduplicate "lang key not found" log messages. However, the game calls `CreativeTab.CreateSearchCache` on a background thread during world load, which ends up calling `HasTranslation` and writing to that `HashSet` concurrently with the main thread. Since `HashSet` is not thread-safe, this causes an `InvalidOperationException` crash on some mod configurations. OptiTime replaces the `HashSet.Add` call with a `ConcurrentDictionary.TryAdd` via transpiler — same semantics, zero crash risk. This fix is always active and has no config toggle.
 
+### Shadow PCF Reduction
+
+**Target:** `fogandlight.fsh` — `getBrightnessFromShadowMap()`
+
+Vanilla uses a 3×3 PCF kernel (9 texture lookups) for both near and far shadow cascades. The far cascade covers 150–510 blocks — at that distance, the extra 5 taps produce no visible quality improvement. OptiTime replaces the far cascade sampling with a 4-tap Vogel disk pattern using precomputed offsets (zero trig overhead). The near cascade keeps the full 9-tap kernel since shadow detail matters up close. Result: 56% fewer shadow texture lookups on the far cascade.
+
+### Shadow Alpha Threshold
+
+**Target:** `chunkshadowmap.fsh` — fragment discard threshold
+
+Vanilla discards shadow map fragments with alpha below 0.02. This means nearly every semi-transparent vegetation fragment runs the full fragment shader before being discarded, defeating early-Z optimization. OptiTime raises the threshold to 0.15, allowing the GPU to discard more fragments earlier. The visual difference is negligible — shadow edges on leaves are already soft from PCF filtering.
+
+### Shadow Vegetation Cull
+
+**Target:** `ChunkRenderer.RenderShadow` — BlendNoCull pass in far cascade
+
+Vanilla renders all vegetation (leaves, tall grass, flowers) into both shadow cascades at full detail. This is the most expensive part of shadow rendering — alpha-tested geometry with backface culling disabled. OptiTime skips the BlendNoCull render pass in the far shadow cascade via transpiler. Leaf and grass shadows at 150+ blocks are invisible to the player anyway. Opaque geometry (trunks, blocks) still casts shadows normally. Configurable via `ShadowFarVegetationCullEnabled` and `.optitime shadowveg on/off`.
+
 ## Safety model
 
 ### At startup

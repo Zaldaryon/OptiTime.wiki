@@ -91,6 +91,7 @@ Built-in profiling helpers (off by default).
 | `particles` | Particle view distance scaling |
 | `recipe` | Recipe lookup optimization |
 | `shaders` | Shader replacements |
+| `shadowveg` | Shadow far vegetation cull |
 | `tickingblocks` | Ticking blocks GC reduction |
 | `weatherwind` | Weather wind speed throttle |
 
@@ -133,6 +134,7 @@ Created automatically on first startup. Default config:
 | `GuiManagerInputNoLinqEnabled` | `false` | No-LINQ input patches (enable only if no conflicting UI mods) |
 | `WeatherWindOptimizations` | `true` | Throttle wind speed lookups from every frame to every 4th frame |
 | `TickingBlocksOptimizations` | `true` | Reuse BlockPos in particle tick loop to reduce GC pressure |
+| `ShadowFarVegetationCullEnabled` | `true` | Skip vegetation in far shadow cascade to reduce shadow cost |
 
 All changes require a game restart.
 
