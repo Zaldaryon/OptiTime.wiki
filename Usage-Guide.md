@@ -169,5 +169,7 @@ OptiTime works with most mods. Known interactions:
 | **Volumetric Shading Refreshed** | OptiTime auto-disables its shader assets |
 | **Combat Overhaul / Overhaullib** | Entity animation optimization auto-disables |
 | **Electrical Progressive (Industry)** | Handbook optimization auto-disables |
+| **[Synergy](https://mods.vintagestory.at/synergy)** | Fully compatible. Synergy is server-side, OptiTime is client-side. No overlap. |
+| **[Tungsten](https://mods.vintagestory.at/tungsten)** | Fully compatible. Tungsten is server-side, OptiTime is client-side. No overlap. |
 
 For any other Harmony conflict, OptiTime auto-disables the specific optimization that overlaps and keeps everything else active. The log will tell you what was disabled and why.
