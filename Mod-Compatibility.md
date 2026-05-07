@@ -1,6 +1,6 @@
 # Mod Compatibility
 
-OptiTime v1.5.0 has been tested against the **100 most popular mods** on the Vintage Story ModDB (71 decompiled, 38 with Harmony patches analyzed). All Harmony patches include automatic conflict detection — if another mod patches the same method, OptiTime auto-disables that specific optimization and logs a warning.
+OptiTime v1.5.5 has been tested against the **100 most popular mods** on the Vintage Story ModDB (71 decompiled, 38 with Harmony patches analyzed). All Harmony patches include automatic conflict detection — if another mod patches the same method, OptiTime auto-disables that specific optimization and logs a warning.
 
 ## Known Conflicts (auto-handled)
 
@@ -8,8 +8,8 @@ These mods patch the same vanilla methods as OptiTime. **No action needed** — 
 
 | Mod | Downloads | Conflict | OptiTime Action | Tested Version |
 |---|---|---|---|---|
-| **Combat Overhaul** | 585K | Entity animation system | Entity Animation optimization disabled | 1.8.1 |
-| **Overhaullib** | 644K | Entity animation system | Entity Animation optimization disabled | (via Combat Overhaul) |
+| **Combat Overhaul** | 585K | Entity animation system | Entity Animation + Entity Interpolation optimizations disabled | 1.8.1 |
+| **Overhaullib** | 644K | Entity animation system | Entity Animation + Entity Interpolation optimizations disabled | (via Combat Overhaul) |
 | **A Culinary Artillery** | 572K | `GetHandbookInfo` (postfix) | Handbook optimization disabled | 1.2.5 |
 | **Extra Info** | 142K | `GetHandbookInfo` (postfix) | Handbook optimization disabled | latest |
 | **Tabletop Games** | 179K | `GetHandbookInfo` (postfix) | Handbook optimization disabled | latest |

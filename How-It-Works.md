@@ -121,6 +121,8 @@ Vanilla allocates a new `BlockPos` for every ticking block on every particle tic
 
 Vanilla uses a simple `Thread.Sleep` for frame limiting, which has ~15ms granularity on Windows. OptiTime replaces this with a hybrid approach: sleep for the bulk of the wait time, then yield/spin for the remainder. This produces much more consistent frame times and eliminates the micro-stutter that coarse sleep causes.
 
+A safety prefix on `FrameProfilerUtil.Leave()` guards against a vanilla race condition where the profiler's internal state can be null if profiling is toggled mid-frame. The longer frame pacing wait widens the window for this race, so the guard is applied alongside the pacing patch.
+
 ### TranslationService Thread-Safety Fix
 
 **Target:** `TranslationService.HasTranslation` — `notFound` HashSet
@@ -144,6 +146,24 @@ Vanilla discards shadow map fragments with alpha below 0.02. This means nearly e
 **Target:** `ChunkRenderer.RenderShadow` — BlendNoCull pass in far cascade
 
 Vanilla renders all vegetation (leaves, tall grass, flowers) into both shadow cascades at full detail. This is the most expensive part of shadow rendering — alpha-tested geometry with backface culling disabled. OptiTime skips the BlendNoCull render pass in the far shadow cascade via transpiler. Leaf and grass shadows at 150+ blocks are invisible to the player anyway. Opaque geometry (trunks, blocks) still casts shadows normally. Configurable via `ShadowFarVegetationCullEnabled` and `.optitime shadowveg on/off`.
+
+### Entity Interpolation
+
+**Target:** `EntityBehaviorInterpolatePosition.OnRenderFrame`
+
+Vanilla interpolates remote entity positions using a simple queue-drain approach that can stutter when packets arrive in bursts or at irregular intervals. OptiTime adds four improvements:
+1. **Flood protection** — accelerated playback instead of recursive queue drain when packets pile up
+2. **Interval correction** — halves the interpolation interval (1/15s → 1/30s) for smoother motion
+3. **Extrapolation** — constant-velocity prediction (200ms cap) with exponential decay when no new data arrives
+4. **Hermite spline** — cubic interpolation using 3-point position history for natural-looking curves
+
+All improvements target multiplayer smoothness. In singleplayer, entity positions are already authoritative and this optimization has no effect.
+
+### Repulse Agents
+
+**Target:** `EntityBehaviorRepulseAgents.OnGameTick`
+
+Vanilla runs entity separation logic (push entities apart to prevent overlap) for every entity every tick. On client, non-player entities only check repulsion against the player — an O(1) operation per entity. OptiTime skips this entirely for non-player entities beyond 64 blocks from the player, since repulsion at that distance has zero visual effect. The player entity's own WalkEntities query (which handles all nearby repulsion) is never skipped. With 200+ creatures loaded, 60-70% are typically beyond 64 blocks.
 
 ## Safety model
 

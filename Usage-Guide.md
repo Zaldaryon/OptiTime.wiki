@@ -31,12 +31,13 @@ All commands use the `.optitime` prefix and work in both singleplayer and multip
 Shows the status of all optimizations. Example output:
 
 ```
-OptiTime v1.4.7 - Status:
+OptiTime v1.5.5 - Status:
   ambientsound: ON    bgfps: ON         chunktess: ON
-  dynlights: ON       entityanim: ON    flysound: ON
-  framepace: ON       guimgr: ON        handbook: ON
-  occlusion: ON       particles: ON     recipe: ON
-  shaders: ON
+  dynlights: ON       entityanim: ON    entityinterp: ON
+  flysound: ON        framepace: ON     guimgr: ON
+  handbook: ON        occlusion: ON     particles: ON
+  recipe: ON          repulseagents: ON shaders: ON
+  shadowveg: ON       tickingblocks: ON weatherwind: ON
 ```
 
 ### `.optitime <opt> on|off`
@@ -83,6 +84,7 @@ Built-in profiling helpers (off by default).
 | `chunktess` | Chunk tesselation throttle/boost |
 | `dynlights` | Dynamic light culling |
 | `entityanim` | Entity animation LOD |
+| `entityinterp` | Entity interpolation smoothing (multiplayer) |
 | `flysound` | Fly sound volume updates |
 | `framepace` | Precise frame pacing |
 | `guimgr` | GUI manager LINQ-free iteration |
@@ -90,6 +92,7 @@ Built-in profiling helpers (off by default).
 | `occlusion` | Occlusion culling gate |
 | `particles` | Particle view distance scaling |
 | `recipe` | Recipe lookup optimization |
+| `repulseagents` | Repulse agents distance cull |
 | `shaders` | Shader replacements |
 | `shadowveg` | Shadow far vegetation cull |
 | `tickingblocks` | Ticking blocks GC reduction |
@@ -167,7 +170,7 @@ OptiTime works with most mods. Known interactions:
 |-----|-------------|
 | **Ancestral Bliss Shaders** | OptiTime auto-disables its shader assets |
 | **Volumetric Shading Refreshed** | OptiTime auto-disables its shader assets |
-| **Combat Overhaul / Overhaullib** | Entity animation optimization auto-disables |
+| **Combat Overhaul / Overhaullib** | Entity animation and entity interpolation optimizations auto-disable |
 | **Electrical Progressive (Industry)** | Handbook optimization auto-disables |
 | **[Synergy](https://mods.vintagestory.at/synergy)** | Fully compatible. Synergy is server-side, OptiTime is client-side. No overlap. |
 | **[Tungsten](https://mods.vintagestory.at/tungsten)** | Fully compatible. Tungsten is server-side, OptiTime is client-side. No overlap. |
