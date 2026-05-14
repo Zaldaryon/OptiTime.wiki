@@ -6,19 +6,11 @@ OptiTime uses two techniques to improve client performance: custom shader varian
 
 OptiTime ships replacement fragment/vertex shaders that do the same visual work with fewer GPU instructions. The visual output is nearly identical to vanilla — the cuts target redundant work, not quality.
 
-### GodRays (`godrays.fsh`, `godrays.vsh`)
+### SSAO — VBAO (`ssao.fsh`)
 
-The vanilla godrays shader always runs the full ray march (180 samples) even when the sun is behind the player or the glow intensity is near zero. OptiTime adds an early-out: if the combined intensity and glow are below a threshold, the shader returns immediately. When it does run, it uses 90 samples instead of 180 — the visual difference is negligible because godrays are a low-frequency effect.
+OptiTime replaces vanilla's Crytek-style SSAO (random hemisphere sampling) with Visibility Bitmask Ambient Occlusion (VBAO), based on the algorithm from Therrien & Levesque (HPG 2023). Instead of random samples with per-sample matrix multiplication, VBAO uses horizon-based slices with a 32-bit bitmask per slice to track occluded angular sectors. This handles thin geometry (fences, leaves) naturally without the vanilla `leavesHack` branch. Quality 1 uses 3 directions × 3 steps × 2 sides = 18 texture fetches; Quality 2 uses 4×4×2 = 32 fetches. Vanilla uses 20-24 random samples plus per-sample projection math plus additional fetches for the leaves hack.
 
-### Volumetric Clouds (`cloudvolumetric.fsh`)
-
-The vanilla cloud shader marches up to 200 steps through the cloud volume. OptiTime reduces this to 128 steps and adds an early alpha clamp: once the accumulated alpha reaches near-opaque, it stops marching. This cuts overdraw significantly in dense cloud scenes without visible quality loss. Updated for the 1.22.0 depth-binned OIT system with 6 render targets.
-
-### SSAO (`ssao.fsh`)
-
-Screen-space ambient occlusion uses a kernel of random samples to estimate occlusion. Vanilla uses 24 samples (20 at lower quality). OptiTime reduces this to 16/14 and adds a depth-scaled radius — samples spread wider for distant geometry where fine detail isn't visible anyway. This also reduces the "shimmer" artifact that SSAO can produce at distance.
-
-### Gaussian Blur (`blur.fsh`)
+### Gaussian Blur (`blur.fsh`, `blur.vsh`)
 
 The vanilla blur shader uses 17 taps in a single pass. OptiTime reduces this to 9 taps using paired texture samples (sampling between two texels to get a weighted average of both in a single fetch). The result is visually identical but uses roughly half the texture reads.
 
@@ -53,12 +45,6 @@ At very high view distances (384+ blocks), the particle system generates particl
 **Target:** `OcclusionCuller` enable gate
 
 Vanilla's occlusion culling system has overhead that isn't always justified. OptiTime dynamically enables/disables it based on view distance, clamped between 70 and 200 chunks. At low view distances the overhead isn't worth it; at very high distances it provides significant savings.
-
-### Chunk Tesselation
-
-**Target:** `ChunkTesselatorManager.OnBeforeFrame` upload budget
-
-Vanilla uploads chunk meshes using a fixed multiplier of 3 in the budget formula. OptiTime replaces this constant with an adaptive multiplier via a transpiler: 4x boost when queue is 50-150 (helps berry bushes and block entities), normal at low queue, throttle at 150+, emergency throttle at 300+. Frame time pressure further scales the multiplier to prevent frame drops during heavy loading.
 
 ### Ambient Sounds
 
