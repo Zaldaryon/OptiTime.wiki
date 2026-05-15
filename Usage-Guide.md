@@ -75,6 +75,20 @@ Built-in profiling helpers (off by default).
 .optitime profile off   — Stop profiling
 ```
 
+### `.optitime diag [module] on|off|dump|reset`
+
+Per-optimization diagnostic counters. Measures cache hit rates, cull percentages, trigger rates, and allocation savings in real-time.
+
+```
+.optitime diag              — List all modules and their on/off state
+.optitime diag all on       — Enable all diagnostic counters
+.optitime diag all dump     — Print all module stats to chat + log
+.optitime diag all reset    — Reset all counters
+.optitime diag recipe dump  — Print only recipe cache stats
+```
+
+Zero runtime cost when disabled (single volatile bool check per hot-path entry).
+
 ### Available optimization names
 
 | Name | What it controls |

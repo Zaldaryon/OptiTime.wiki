@@ -2,7 +2,7 @@
 
 Client-side performance optimizations for Vintage Story. Shader cuts, entity animation LOD, chunk tesselation throttling, frame pacing, and more.
 
-**Current version: v1.5.8** — For Vintage Story 1.22.0+
+**Current version: v1.5.9** — For Vintage Story 1.22.0+
 
 ## What it does
 - Shader optimizations (VBAO SSAO, Gaussian Blur, Liquid Droplets, Shadow Alpha)

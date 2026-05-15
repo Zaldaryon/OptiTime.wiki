@@ -139,9 +139,8 @@ Vanilla renders all vegetation (leaves, tall grass, flowers) into both shadow ca
 
 Vanilla interpolates remote entity positions using a simple queue-drain approach that can stutter when packets arrive in bursts or at irregular intervals. OptiTime adds four improvements:
 1. **Flood protection** — accelerated playback instead of recursive queue drain when packets pile up
-2. **Interval correction** — halves the interpolation interval (1/15s → 1/30s) for smoother motion
-3. **Extrapolation** — constant-velocity prediction (200ms cap) with exponential decay when no new data arrives
-4. **Hermite spline** — cubic interpolation using 3-point position history for natural-looking curves
+2. **Wall-clock-gated extrapolation** — constant-velocity prediction fires only when the packet gap exceeds 110ms AND the entity has non-zero velocity. Capped at 200ms with exponential decay correction when new data arrives. Stationary entities are never extrapolated (velocity gate).
+3. **Hermite spline** — cubic interpolation using 3-point position history for natural-looking curves (opt-in)
 
 All improvements target multiplayer smoothness. In singleplayer, entity positions are already authoritative and this optimization has no effect.
 
@@ -164,3 +163,30 @@ Before applying patches, OptiTime checks if another mod has already patched the 
 ### Shader fallback
 
 If Ancestral Bliss Shaders or Volumetric Shading Refreshed is detected, OptiTime doesn't load its shader assets at all. Code optimizations remain active.
+
+## Measured Performance (v1.5.9)
+
+All measurements captured via the built-in diagnostic framework (`.optitime diag all dump`) during a 5-minute multiplayer session with ~20 entities, view distance 256, shadow quality 1.
+
+| Optimization | Work Avoided | Reduction |
+|---|---|---|
+| Particles | 45,607 spawns culled | 76.5% |
+| Ambient Sound | 5,836 updates skipped | 81.3% |
+| Weather Wind | 5,890 ticks skipped | 75.0% |
+| Entity Animations | 29,024 ticks skipped via LOD | 21.4% |
+| Repulse Agents | 158,284 physics ticks skipped | 47.3% |
+| Shadow Vegetation | 7,853 passes fully culled | 100% |
+| Shadow Entities | 51,745 draws culled | 21.5% |
+| Ticking Blocks | 69,810 allocations avoided (1.6 MB) | 248/s |
+| GUI Manager | 7,853 renders via zero-alloc path | 100% |
+| Fly Sound | 141 calls suppressed | 54.0% |
+| Entity Interpolation | Extrapolation limited to 4% of frames | — |
+| Background FPS | ~27 fps unfocused vs 60+ focused | ~55% less work |
+
+### How to measure yourself
+
+1. `.optitime diag all on` — enables counters (zero cost when off)
+2. Play normally for 3-5 minutes
+3. `.optitime diag all dump` — outputs results to chat and `client-main.log`
+
+Counters use `Interlocked` operations for thread safety. Overhead when enabled: <0.3% CPU.
