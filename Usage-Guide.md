@@ -15,12 +15,13 @@ OptiTime is client-side only. Servers don't need it installed.
 After joining a world, check the game log (`client-main.log`) for lines like:
 
 ```
-[ot] Shader optimizations enabled
-[ot] Dynamic light optimization enabled
-[ot] Entity animation optimization enabled
+[OptiTime] Precise frame pacing optimization loaded
+[OptiTime] Dynamic light optimization loaded
+[OptiTime] Entity animation optimization loaded
+[OptiTime] 16 optimization(s) enabled
 ```
 
-If you see these, everything is working. If an optimization couldn't be applied (usually due to a mod conflict), the log will say why. The game runs fine either way.
+If you see these, everything is working. If an optimization couldn't be applied (usually due to a mod conflict), the log will say why.
 
 ## Commands
 
@@ -95,7 +96,7 @@ Zero runtime cost when disabled (single volatile bool check per hot-path entry).
 |------|-----------------|
 | `ambientsound` | Ambient sound position updates |
 | `bgfps` | Background FPS limiter |
-| `chunktess` | Chunk tesselation throttle/boost |
+| `blur` | Blur shader optimization (independent toggle) |
 | `dynlights` | Dynamic light culling |
 | `entityanim` | Entity animation LOD |
 | `entityinterp` | Entity interpolation smoothing (multiplayer) |
@@ -107,7 +108,8 @@ Zero runtime cost when disabled (single volatile bool check per hot-path entry).
 | `particles` | Particle view distance scaling |
 | `recipe` | Recipe lookup optimization |
 | `repulseagents` | Repulse agents distance cull |
-| `shaders` | Shader replacements |
+| `shaders` | Shader replacements (chunkliquid, chunkshadowmap) |
+| `shadowentity` | Entity shadow distance cull |
 | `shadowveg` | Shadow far vegetation cull |
 | `tickingblocks` | Ticking blocks GC reduction |
 | `weatherwind` | Weather wind speed throttle |
@@ -141,7 +143,8 @@ Created automatically on first startup. Default config:
 
 | Setting | Default | Description |
 |---------|---------|-------------|
-| `ShaderOptimizations` | `true` | Enable shader replacements. Set to `false` for vanilla or other shader mods |
+| `ShaderOptimizations` | `true` | Enable shader replacements (chunkliquid, chunkshadowmap). Set to `false` for vanilla or other shader mods |
+| `BlurOptimizationEnabled` | `true` | Independent blur shader toggle (9-tap linear-sampling) |
 | `RecipeLookupOptimizations` | `true` | Crafting-grid lookup: previous-match fast path, positive cache, candidate narrowing |
 | `ParticleViewDistanceScalingEnabled` | `true` | Reduce particle counts at high view distances (75% at 384+, 50% at 512+) |
 | `BackgroundFpsLimiterEnabled` | `true` | Lower frame cap when window is unfocused |
@@ -164,7 +167,8 @@ All changes require a game restart.
 
 **Shaders look different or broken**
 - Run `.optitime shaders off` and restart. This disables OptiTime's shader replacements and uses vanilla shaders.
-- If you use Ancestral Bliss Shaders or Volumetric Shading Refreshed, OptiTime auto-disables its shaders. No action needed.
+- The blur optimization is independent: `.optitime blur off` to disable just the blur shader.
+- If you use Ancestral Bliss Shaders, Volumetric Shading Refreshed, or CoriaenderShaders, OptiTime auto-disables its shader replacements. No action needed.
 
 **Crafting grid is slow or laggy**
 - Run `.optitime recipe off` and restart. Report the issue if this fixes it.
@@ -184,6 +188,7 @@ OptiTime works with most mods. Known interactions:
 |-----|-------------|
 | **Ancestral Bliss Shaders** | OptiTime auto-disables its shader assets |
 | **Volumetric Shading Refreshed** | OptiTime auto-disables its shader assets |
+| **CoriaenderShaders** | OptiTime auto-disables shader file replacements (chunkliquid, chunkshadowmap) |
 | **Combat Overhaul / Overhaullib** | Entity animation and entity interpolation optimizations auto-disable |
 | **Electrical Progressive (Industry)** | Handbook optimization auto-disables |
 | **[Synergy](https://mods.vintagestory.at/synergy)** | Fully compatible. Synergy is server-side, OptiTime is client-side. No overlap. |

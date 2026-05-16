@@ -6,10 +6,6 @@ OptiTime uses two techniques to improve client performance: custom shader varian
 
 OptiTime ships replacement fragment/vertex shaders that do the same visual work with fewer GPU instructions. The visual output is nearly identical to vanilla — the cuts target redundant work, not quality.
 
-### SSAO — VBAO (`ssao.fsh`)
-
-OptiTime replaces vanilla's Crytek-style SSAO (random hemisphere sampling) with Visibility Bitmask Ambient Occlusion (VBAO), based on the algorithm from Therrien & Levesque (HPG 2023). Instead of random samples with per-sample matrix multiplication, VBAO uses horizon-based slices with a 32-bit bitmask per slice to track occluded angular sectors. This handles thin geometry (fences, leaves) naturally without the vanilla `leavesHack` branch. Quality 1 uses 3 directions × 3 steps × 2 sides = 18 texture fetches; Quality 2 uses 4×4×2 = 32 fetches. Vanilla uses 20-24 random samples plus per-sample projection math plus additional fetches for the leaves hack.
-
 ### Gaussian Blur (`blur.fsh`, `blur.vsh`)
 
 The vanilla blur shader uses 17 taps in a single pass. OptiTime reduces this to 9 taps using paired texture samples (sampling between two texels to get a weighted average of both in a single fetch). The result is visually identical but uses roughly half the texture reads.
@@ -162,7 +158,7 @@ Before applying patches, OptiTime checks if another mod has already patched the 
 
 ### Shader fallback
 
-If Ancestral Bliss Shaders or Volumetric Shading Refreshed is detected, OptiTime doesn't load its shader assets at all. Code optimizations remain active.
+If Ancestral Bliss Shaders, Volumetric Shading Refreshed, or CoriaenderShaders is detected, OptiTime doesn't load its shader file replacements. Code optimizations remain active. The blur optimization has its own independent toggle (`.optitime blur on/off`).
 
 ## Measured Performance (v1.5.9)
 
@@ -182,6 +178,7 @@ All measurements captured via the built-in diagnostic framework (`.optitime diag
 | Fly Sound | 141 calls suppressed | 54.0% |
 | Entity Interpolation | Extrapolation limited to 4% of frames | — |
 | Background FPS | ~27 fps unfocused vs 60+ focused | ~55% less work |
+| Frame Pacing | 461 precise frames, avg overshoot 0.40ms | 100% precise |
 
 ### How to measure yourself
 
