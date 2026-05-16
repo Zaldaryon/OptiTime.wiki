@@ -131,14 +131,14 @@ Vanilla renders all vegetation (leaves, tall grass, flowers) into both shadow ca
 
 ### Entity Interpolation
 
-**Target:** `EntityBehaviorInterpolatePosition.OnRenderFrame`
+**Target:** `EntityBehaviorInterpolatePosition.OnReceivedServerPos`
 
-Vanilla interpolates remote entity positions using a simple queue-drain approach that can stutter when packets arrive in bursts or at irregular intervals. OptiTime adds four improvements:
-1. **Flood protection** — accelerated playback instead of recursive queue drain when packets pile up
-2. **Wall-clock-gated extrapolation** — constant-velocity prediction fires only when the packet gap exceeds 110ms AND the entity has non-zero velocity. Capped at 200ms with exponential decay correction when new data arrives. Stationary entities are never extrapolated (velocity gate).
-3. **Hermite spline** — cubic interpolation using 3-point position history for natural-looking curves (opt-in)
+Vanilla interpolates remote entity positions using a queue with recursive drain at 20+ entries — when packets pile up (network burst, lag spike), it teleports the entity to the latest position in one frame. OptiTime replaces this with graduated flood protection:
 
-All improvements target multiplayer smoothness. In singleplayer, entity positions are already authoritative and this optimization has no effect.
+- **15–50 queued snapshots:** accelerated playback (up to 4× speed) — entity catches up smoothly
+- **50+ queued snapshots:** hard teleport (same as vanilla, but at a higher threshold)
+
+This avoids the jarring teleport that vanilla triggers at just 20 queued packets while still preventing unbounded queue growth. In singleplayer, entity positions are already authoritative and this optimization has no effect.
 
 ### Repulse Agents
 
@@ -176,7 +176,7 @@ All measurements captured via the built-in diagnostic framework (`.optitime diag
 | Ticking Blocks | 69,810 allocations avoided (1.6 MB) | 248/s |
 | GUI Manager | 7,853 renders via zero-alloc path | 100% |
 | Fly Sound | 141 calls suppressed | 54.0% |
-| Entity Interpolation | Extrapolation limited to 4% of frames | — |
+| Entity Interpolation | Flood protection (accelerated playback) | — |
 | Background FPS | ~27 fps unfocused vs 60+ focused | ~55% less work |
 | Frame Pacing | 461 precise frames, avg overshoot 0.40ms | 100% precise |
 
