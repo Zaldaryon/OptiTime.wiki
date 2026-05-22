@@ -32,7 +32,7 @@ These mods were decompiled and their Harmony patches cross-referenced against al
 | Dana Tweaks | 154K | Block.OnJsonTesselation, GuiComposerHelpers, BlockEntityFirepit | ❌ None |
 | Rivers | 299K | ChunkTesselator.Start, LiquidTesselator, GenBlockLayers | ❌ None |
 | Toolsmith | 135K | CollectibleObject methods, GuiElementItemSlotGridBase.ComposeSlotOverlays | ❌ None |
-| Real Smoke | 135K | BlockEntityStoneCoffin, BlockEntityBeeHiveKiln | ❌ None |
+| Real Smoke | 135K | BlockEntityStoneCoffin, BlockEntityBeeHiveKiln | ✅ Auto-compat: particle rejection bypassed on off-thread pools |
 | Pet AI | 407K | EntityBehaviorHarvestable, EntityBehaviorMultiply, EntityBehaviorGrow | ❌ None |
 | Butchering | 435K | EntityBehaviorHarvestable (postfix) | ❌ None |
 | From Golden Combs | 418K | BlockEntityFruitTreePart, Block.GetAmbientSoundStrength | ❌ None |
@@ -59,7 +59,7 @@ These mods were decompiled and their Harmony patches cross-referenced against al
 | QP's Chisel Tools | 604K | API-only |
 | Common Lib | 599K | Library |
 | Expanded Foods | 584K | Content-only (no DLL) |
-| Firearms | 509K | Uses OverhaulLib |
+| Firearms | 509K | Uses OverhaulLib | ✅ Auto-compat: particle rejection bypassed on off-thread pools |
 | ConfigLib | 484K | Integration partner |
 | Player Corpse | 459K | API-only |
 | Stone Quarry | 439K | API-only |
