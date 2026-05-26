@@ -160,6 +160,12 @@ All changes require a game restart.
 
 ## Troubleshooting
 
+**OptiTime appears in "Involved Harmony IDs" in a crash log — is it the cause?**
+- Almost certainly **no**. Vintage Story's crash reporter lists ALL mods that have Harmony patches on ANY method in the crash stacktrace — even if that mod's code never ran and isn't in the stacktrace at all.
+- OptiTime patches `ScreenManager.OnNewFrame` (for the background FPS limiter). Since almost every crash passes through `OnNewFrame` in the call stack, OptiTime will appear in "Involved Harmony IDs" for crashes caused by completely unrelated mods.
+- **How to tell if OptiTime actually caused the crash:** Look at the stacktrace itself. If you see `OptiTime` or `com.zaldaryon.optitime` in the actual error lines (not just the "Involved Harmony IDs" header), then it might be OptiTime. If the stacktrace only mentions another mod's code, OptiTime is innocent.
+- This is a known limitation of the game's crash reporting system and affects all Harmony mods that patch common methods.
+
 **Game crashes after installing OptiTime**
 - Make sure you're running Vintage Story 1.22.0 or newer.
 - Check `client-main.log` for the crash details.

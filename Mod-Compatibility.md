@@ -83,6 +83,14 @@ This means OptiTime is compatible with **any mod**, even ones not listed here. I
 
 ## Reporting Compatibility Issues
 
+### "Involved Harmony IDs" does NOT mean OptiTime caused the crash
+
+Vintage Story's crash reporter works by inspecting every method in the crash stacktrace and listing all Harmony patch owners registered on those methods. Because OptiTime patches `ScreenManager.OnNewFrame` (a method present in nearly every crash stacktrace), it will appear in "Involved Harmony IDs" even when the crash was caused by a completely different mod.
+
+**To determine the actual culprit**, look at the exception type and the stacktrace lines — not the "Involved Harmony IDs" header. If the stacktrace only references another mod's namespace (e.g. `SomeMod.SomeClass.SomeMethod`), that mod caused the crash, not OptiTime.
+
+### Reporting actual OptiTime issues
+
 If you encounter a crash or conflict with a mod not listed here, please report it with:
 - The mod name and version
 - Your `client-main.log` (look for `[OptiTime]` entries)
