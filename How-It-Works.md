@@ -28,7 +28,7 @@ Vanilla scans a 120-block radius for light-emitting entities every frame and use
 
 **Target:** `EntityShapeRenderer.OnBeforeRender`
 
-Vanilla updates animation matrices for every visible entity every frame. OptiTime adds distance-based LOD: entities beyond 48 blocks update at half rate, and entities beyond 80 blocks update at quarter rate. These thresholds are conservative — animation quality is visually indistinguishable at those distances.
+Vanilla updates animation matrices for every visible entity every frame. OptiTime adds distance-based LOD: entities beyond 48 blocks update at half rate, and entities beyond 80 blocks update at quarter rate. These thresholds are conservative — animation quality is visually indistinguishable at those distances. Projectile entities (arrows, fishing bobbers) are exempt from LOD and always receive full updates to preserve physics interactions like rope/cloth systems.
 
 ### Particles
 
