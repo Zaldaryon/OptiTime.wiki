@@ -26,9 +26,9 @@ Vanilla scans a 120-block radius for light-emitting entities every frame and sor
 
 ### Entity Animations
 
-**Target:** `EntityShapeRenderer.OnBeforeRender`
+**Target:** `SystemRenderEntities.OnBeforeRender`
 
-Vanilla updates animation matrices for every visible entity every frame. OptiTime adds distance-based LOD: entities beyond 48 blocks update at half rate, beyond 80 blocks at quarter rate. At those distances, the difference is invisible. Projectiles (arrows, bobbers) are exempt and always get full updates to preserve rope/cloth physics.
+Vanilla calls `BeforeRender` (lighting, tesselation) and `OnClientFrame` (animation tick) for every entity every frame. OptiTime adds distance-based LOD for the visual `BeforeRender` call: entities beyond 48 blocks skip render prep at half rate, beyond 80 blocks at quarter rate. `OnClientFrame` always runs for all entities (matching vanilla) since animation state machines, frame callbacks, and sound systems depend on it. Projectiles (arrows, bobbers) are exempt from LOD and always get full updates.
 
 ### Particles
 
