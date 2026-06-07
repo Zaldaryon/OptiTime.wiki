@@ -70,10 +70,10 @@ Show info about a specific optimization.
 Built-in profiling helpers (off by default).
 
 ```
-.optitime profile on    — Start collecting timing data
-.optitime profile dump  — Print collected data to chat
-.optitime profile reset — Clear collected data
-.optitime profile off   — Stop profiling
+.optitime profile on    # start collecting timing data
+.optitime profile dump  # print collected data to chat
+.optitime profile reset # clear collected data
+.optitime profile off   # stop profiling
 ```
 
 ### `.optitime diag [module] on|off|dump|reset`
@@ -81,11 +81,11 @@ Built-in profiling helpers (off by default).
 Per-optimization diagnostic counters. Measures cache hit rates, cull percentages, trigger rates, and allocation savings in real-time.
 
 ```
-.optitime diag              — List all modules and their on/off state
-.optitime diag all on       — Enable all diagnostic counters
-.optitime diag all dump     — Print all module stats to chat + log
-.optitime diag all reset    — Reset all counters
-.optitime diag recipe dump  — Print only recipe cache stats
+.optitime diag              # list all modules
+.optitime diag all on       # enable all counters
+.optitime diag all dump     # print all stats to chat + log
+.optitime diag all reset    # reset all counters
+.optitime diag recipe dump  # print recipe cache stats
 ```
 
 Zero runtime cost when disabled (single volatile bool check per hot-path entry).
@@ -119,7 +119,7 @@ Zero runtime cost when disabled (single volatile bool check per hot-path entry).
 
 ### ConfigLib GUI (optional)
 
-If [ConfigLib](https://mods.vintagestory.at/configlib) is installed, use `.configlib` to open a GUI for OptiTime settings. ConfigLib is not required — it's just a convenience.
+If [ConfigLib](https://mods.vintagestory.at/configlib) is installed, use `.configlib` to open a GUI for OptiTime settings. ConfigLib is not required.
 
 ### Manual configuration (OptiTime.json)
 
@@ -162,8 +162,8 @@ All changes require a game restart.
 
 ## Troubleshooting
 
-**OptiTime appears in "Involved Harmony IDs" in a crash log — is it the cause?**
-- Almost certainly **no**. Vintage Story's crash reporter lists ALL mods that have Harmony patches on ANY method in the crash stacktrace — even if that mod's code never ran and isn't in the stacktrace at all.
+**OptiTime appears in "Involved Harmony IDs" in a crash log. Is it the cause?**
+- Almost certainly **no**. Vintage Story's crash reporter lists ALL mods that have Harmony patches on ANY method in the crash stacktrace, even if that mod's code never ran and isn't in the stacktrace at all.
 - OptiTime patches `ScreenManager.OnNewFrame` (for the background FPS limiter). Since almost every crash passes through `OnNewFrame` in the call stack, OptiTime will appear in "Involved Harmony IDs" for crashes caused by completely unrelated mods.
 - **How to tell if OptiTime actually caused the crash:** Look at the stacktrace itself. If you see `OptiTime` or `com.zaldaryon.optitime` in the actual error lines (not just the "Involved Harmony IDs" header), then it might be OptiTime. If the stacktrace only mentions another mod's code, OptiTime is innocent.
 - This is a known limitation of the game's crash reporting system and affects all Harmony mods that patch common methods.

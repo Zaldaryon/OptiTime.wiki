@@ -73,9 +73,9 @@ Vanilla recalculates item relationships (created by, used in, etc.) every time y
 **Target:** `InventoryCraftingGrid.FindMatchingRecipe`
 
 Vanilla iterates all recipes on every crafting grid change. OptiTime adds three layers:
-1. **Previous-match fast path** — last successful recipe still matches? Return it.
-2. **Positive cache** — grid states that previously matched are cached and revalidated.
-3. **Candidate narrowing** — filter recipes by ingredient presence before full matching; preserves vanilla recipe order.
+1. **Previous-match fast path**: last successful recipe still matches? Return it.
+2. **Positive cache**: grid states that previously matched are cached and revalidated.
+3. **Candidate narrowing**: filter recipes by ingredient presence before full matching. Preserves vanilla recipe order.
 
 All layers revalidate against vanilla logic. If narrowing finds no candidates but the grid has items, OptiTime falls through to vanilla as a safety net. If another mod patches recipe methods, the entire optimization disables.
 
@@ -113,19 +113,19 @@ Vanilla tracks missing translation keys in a `HashSet<string>`. The game also ca
 
 ### Shadow PCF Reduction
 
-**Target:** `fogandlight.fsh` — `getBrightnessFromShadowMap()`
+**Target:** `fogandlight.fsh` / `getBrightnessFromShadowMap()`
 
-Vanilla uses a 3×3 PCF kernel (9 texture lookups) for both near and far shadow cascades. The far cascade covers 150–510 blocks — at that distance, the extra 5 taps produce no visible quality improvement. OptiTime replaces the far cascade sampling with a 4-tap Vogel disk pattern using precomputed offsets (zero trig overhead). The near cascade keeps the full 9-tap kernel since shadow detail matters up close. Result: 56% fewer shadow texture lookups on the far cascade.
+Vanilla uses a 3×3 PCF kernel (9 texture lookups) for both near and far shadow cascades. The far cascade covers 150-510 blocks. At that distance, the extra 5 taps produce no visible quality improvement. OptiTime replaces the far cascade sampling with a 4-tap Vogel disk pattern using precomputed offsets (zero trig overhead). The near cascade keeps the full 9-tap kernel since shadow detail matters up close. Result: 56% fewer shadow texture lookups on the far cascade.
 
 ### Shadow Alpha Threshold
 
-**Target:** `chunkshadowmap.fsh` — fragment discard threshold
+**Target:** `chunkshadowmap.fsh` fragment discard threshold
 
-Vanilla discards shadow map fragments with alpha below 0.02. This means nearly every semi-transparent vegetation fragment runs the full fragment shader before being discarded, defeating early-Z optimization. OptiTime raises the threshold to 0.15, allowing the GPU to discard more fragments earlier. The visual difference is negligible — shadow edges on leaves are already soft from PCF filtering.
+Vanilla discards shadow map fragments with alpha below 0.02. Nearly every semi-transparent vegetation fragment runs the full fragment shader before being discarded, defeating early-Z optimization. OptiTime raises the threshold to 0.15, allowing the GPU to discard more fragments earlier. The visual difference is negligible; shadow edges on leaves are already soft from PCF filtering.
 
 ### Shadow Vegetation Cull
 
-**Target:** `ChunkRenderer.RenderShadow` — BlendNoCull pass in far cascade
+**Target:** `ChunkRenderer.RenderShadow` BlendNoCull pass in far cascade
 
 Vanilla renders all vegetation (leaves, grass, flowers) into both shadow cascades at full detail. Alpha-tested geometry with backface culling disabled is the most expensive part of shadow rendering. OptiTime skips the BlendNoCull pass in the far cascade via transpiler. Leaf and grass shadows at 150+ blocks are invisible anyway. Opaque geometry (trunks, blocks) still casts shadows. Configurable via `ShadowFarVegetationCullEnabled`.
 
@@ -176,14 +176,14 @@ All measurements captured via the built-in diagnostic framework (`.optitime diag
 | Ticking Blocks | 69,810 allocations avoided (1.6 MB) | 248/s |
 | GUI Manager | 7,853 renders via zero-alloc path | 100% |
 | Fly Sound | 141 calls suppressed | 54.0% |
-| Entity Interpolation | Flood protection (accelerated playback) | — |
+| Entity Interpolation | Flood protection (accelerated playback) | n/a |
 | Background FPS | ~27 fps unfocused vs 60+ focused | ~55% less work |
 | Frame Pacing | 461 precise frames, avg overshoot 0.40ms | 100% precise |
 
 ### Measure it yourself
 
-1. `.optitime diag all on` — enable counters (zero cost when off)
+1. `.optitime diag all on` (zero cost when off)
 2. Play 3-5 minutes
-3. `.optitime diag all dump` — results go to chat and `client-main.log`
+3. `.optitime diag all dump` (results in chat and `client-main.log`)
 
 Counters use `Interlocked` operations. Overhead when enabled: <0.3% CPU.

@@ -20,10 +20,10 @@ Client-side performance optimizations for Vintage Story. Shader cuts, entity ani
 Each optimization auto-disables on Harmony conflict.
 
 ## Pages
-- [Usage Guide](Usage-Guide) — Installation, commands, configuration, troubleshooting
-- [How It Works](How-It-Works) — Technical details for each optimization
-- [Mod Compatibility](Mod-Compatibility) — 100+ mods tested, known conflicts, auto-detection
+- [Usage Guide](Usage-Guide) : installation, commands, configuration, troubleshooting
+- [How It Works](How-It-Works) : technical details for each optimization
+- [Mod Compatibility](Mod-Compatibility) : 100+ mods tested, known conflicts, auto-detection
 
 ## Related mods
-- [Synergy](https://github.com/Zaldaryon/Synergy) — Server-side performance and fluidity
-- [Tungsten](https://github.com/Zaldaryon/Tungsten) — Server-side allocation reduction
+- [Synergy](https://github.com/Zaldaryon/Synergy) : server-side performance and fluidity
+- [Tungsten](https://github.com/Zaldaryon/Tungsten) : server-side allocation reduction

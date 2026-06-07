@@ -4,7 +4,7 @@ OptiTime v1.5.5+ tested against the **100 most popular mods** on Vintage Story M
 
 ## Known Conflicts (auto-handled)
 
-These mods patch the same vanilla methods as OptiTime. **No action needed** — OptiTime detects them and auto-disables the conflicting optimization.
+These mods patch the same vanilla methods as OptiTime. **No action needed.** OptiTime detects them and auto-disables the conflicting optimization.
 
 | Mod | Downloads | Conflict | OptiTime Action | Tested Version |
 |---|---|---|---|---|
@@ -14,8 +14,8 @@ These mods patch the same vanilla methods as OptiTime. **No action needed** — 
 | **Extra Info** | 142K | `GetHandbookInfo` (postfix) | Handbook optimization disabled | latest |
 | **Tabletop Games** | 179K | `GetHandbookInfo` (postfix) | Handbook optimization disabled | latest |
 | **Electrical Progressive** | 74K | Handbook system | Handbook optimization disabled | latest |
-| **Ancestral Bliss Shaders** | — | Shader assets | OptiTime shader assets removed | latest |
-| **Volumetric Shading Refreshed** | — | Shader assets | OptiTime shader assets removed | latest |
+| **Ancestral Bliss Shaders** | - | Shader assets | OptiTime shader assets removed | latest |
+| **Volumetric Shading Refreshed** | - | Shader assets | OptiTime shader assets removed | latest |
 
 ## Tested Compatible (no conflicts)
 
@@ -48,8 +48,8 @@ These mods were decompiled and their Harmony patches cross-referenced against al
 | More Piles | 175K | ItemDryGrass/Rope/Flint.OnHeldInteractStart | ❌ None |
 | Genelib | 132K | EntityBehaviorGrow, ServerMain.SendServerAssets | ❌ None |
 | Vanity | 120K | GuiDialogCreateCharacter, EntityBehaviorTexturedClothing | ❌ None |
-| AnimationsLib | — | ClientAnimator.calculateMatrices, Animation.GenerateFrame | ❌ None |
-| CollidersLib | — | AnimationManager.OnClientFrame | ❌ None |
+| AnimationsLib | - | ClientAnimator.calculateMatrices, Animation.GenerateFrame | ❌ None |
+| CollidersLib | - | AnimationManager.OnClientFrame | ❌ None |
 
 ### Top mods without Harmony (zero conflict risk)
 
@@ -76,8 +76,8 @@ These mods were decompiled and their Harmony patches cross-referenced against al
 
 OptiTime checks conflicts at two levels:
 
-1. **Mod detection** — Known mods detected by modid at startup (Combat Overhaul, Overhaullib, Ancestral Bliss, Electrical Progressive)
-2. **Harmony patch detection** — Before applying each patch, OptiTime calls `Harmony.GetPatchInfo()` on the target method. If a foreign patch exists, OptiTime disables that optimization, logs a warning, and saves config.
+1. **Mod detection**: known mods detected by modid at startup (Combat Overhaul, Overhaullib, Ancestral Bliss, Electrical Progressive)
+2. **Harmony patch detection**: before applying each patch, OptiTime calls `Harmony.GetPatchInfo()` on the target method. If a foreign patch exists, OptiTime disables that optimization, logs a warning, and saves config.
 
 Any mod, including ones not listed here, triggers this. If a future mod patches the same method, OptiTime detects it and skips.
 
