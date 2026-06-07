@@ -1,6 +1,6 @@
 # Mod Compatibility
 
-OptiTime v1.5.5 has been tested against the **100 most popular mods** on the Vintage Story ModDB (71 decompiled, 38 with Harmony patches analyzed). All Harmony patches include automatic conflict detection — if another mod patches the same method, OptiTime auto-disables that specific optimization and logs a warning.
+OptiTime v1.5.5+ tested against the **100 most popular mods** on Vintage Story ModDB (71 decompiled, 38 with Harmony patches analyzed). All patches include automatic conflict detection. If another mod patches the same method, OptiTime disables that optimization and logs a warning.
 
 ## Known Conflicts (auto-handled)
 
@@ -74,24 +74,24 @@ These mods were decompiled and their Harmony patches cross-referenced against al
 
 ## How Conflict Detection Works
 
-OptiTime checks for conflicts at two levels:
+OptiTime checks conflicts at two levels:
 
-1. **Mod detection** — Specific mods are detected by modid at startup (Combat Overhaul, Overhaullib, Ancestral Bliss, Electrical Progressive)
-2. **Harmony patch detection** — Before applying each patch, OptiTime calls `Harmony.GetPatchInfo()` to check if any other mod has already patched the same method. If a foreign patch is found, OptiTime auto-disables that optimization, logs a warning, and saves the config.
+1. **Mod detection** — Known mods detected by modid at startup (Combat Overhaul, Overhaullib, Ancestral Bliss, Electrical Progressive)
+2. **Harmony patch detection** — Before applying each patch, OptiTime calls `Harmony.GetPatchInfo()` on the target method. If a foreign patch exists, OptiTime disables that optimization, logs a warning, and saves config.
 
-This means OptiTime is compatible with **any mod**, even ones not listed here. If a future mod patches the same method, OptiTime will detect it and yield gracefully.
+Any mod, including ones not listed here, triggers this. If a future mod patches the same method, OptiTime detects it and skips.
 
 ## Reporting Compatibility Issues
 
-### "Involved Harmony IDs" does NOT mean OptiTime caused the crash
+### "Involved Harmony IDs" does not mean OptiTime caused the crash
 
-Vintage Story's crash reporter works by inspecting every method in the crash stacktrace and listing all Harmony patch owners registered on those methods. Because OptiTime patches `ScreenManager.OnNewFrame` (a method present in nearly every crash stacktrace), it will appear in "Involved Harmony IDs" even when the crash was caused by a completely different mod.
+Vintage Story's crash reporter inspects every method in the stacktrace and lists all Harmony patch owners on those methods. OptiTime patches `ScreenManager.OnNewFrame` (present in nearly every crash stacktrace), so it appears in "Involved Harmony IDs" even for crashes caused by unrelated mods.
 
-**To determine the actual culprit**, look at the exception type and the stacktrace lines — not the "Involved Harmony IDs" header. If the stacktrace only references another mod's namespace (e.g. `SomeMod.SomeClass.SomeMethod`), that mod caused the crash, not OptiTime.
+**To find the actual culprit:** look at the exception type and stacktrace lines. If only another mod's namespace appears (e.g. `SomeMod.SomeClass.SomeMethod`), that mod caused the crash.
 
 ### Reporting actual OptiTime issues
 
-If you encounter a crash or conflict with a mod not listed here, please report it with:
-- The mod name and version
-- Your `client-main.log` (look for `[OptiTime]` entries)
+If you hit a crash or conflict with an unlisted mod, include:
+- Mod name and version
+- Your `client-main.log` (search for `[OptiTime]` entries)
 - Steps to reproduce

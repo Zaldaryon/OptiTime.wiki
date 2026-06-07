@@ -1,95 +1,95 @@
 # How It Works
 
-OptiTime uses two techniques to improve client performance: custom shader variants and [Harmony](https://github.com/pardeike/Harmony) code patches. It doesn't change any game files — shader assets are loaded as overrides and code patches are applied in memory. Everything reverts to vanilla when the mod is removed.
+OptiTime uses two techniques: custom shader variants and [Harmony](https://github.com/pardeike/Harmony) code patches. Shader assets load as overrides; code patches apply in memory. Remove the mod and everything reverts to vanilla.
 
 ## Shader optimizations
 
-OptiTime ships replacement fragment/vertex shaders that do the same visual work with fewer GPU instructions. The visual output is nearly identical to vanilla — the cuts target redundant work, not quality.
+OptiTime ships replacement shaders that do the same visual work with fewer GPU instructions. Visual output matches vanilla. The cuts target redundant work, not quality.
 
 ### Gaussian Blur (`blur.fsh`, `blur.vsh`)
 
-The vanilla blur shader uses 17 taps in a single pass. OptiTime reduces this to 9 taps using paired texture samples (sampling between two texels to get a weighted average of both in a single fetch). The result is visually identical but uses roughly half the texture reads.
+Vanilla's blur shader uses 17 taps in a single pass. OptiTime reduces this to 9 taps by sampling between texel pairs (each fetch returns a weighted average of two texels). Visually identical, half the texture reads.
 
 ### Liquid Droplets (`chunkliquid.fsh`)
 
-The vanilla droplet hash function uses `sin()` for pseudo-random number generation, which is expensive on GPUs. OptiTime replaces it with a `fract()`-based hash that produces equivalent visual distribution at a fraction of the cost. Active in most non-desert, non-frozen biomes whenever water is visible.
+Vanilla's droplet hash uses `sin()` for pseudo-random generation. GPUs execute `sin()` slowly. OptiTime replaces it with a `fract()`-based hash (Dave Hoskins hash22) that produces equivalent visual distribution at a fraction of the cost. Active whenever water is visible.
 
 ## Code optimizations
 
-All code optimizations use Harmony patches applied at startup. Each one targets a specific performance bottleneck identified through profiling.
+All code patches apply via Harmony at startup. Each targets a specific bottleneck found through profiling.
 
 ### Dynamic Lights
 
 **Target:** `SystemRenderPlayerEffects.onBeforeRender`
 
-Vanilla scans a 120-block radius for light-emitting entities every frame and uses LINQ to sort them. OptiTime reduces the search radius to 35-60 blocks (scaled by view distance) and replaces the LINQ sort with an allocation-free partial selection sort. Uses direct field access via `FieldRefAccess` for zero-overhead instance field reads.
+Vanilla scans a 120-block radius for light-emitting entities every frame and sorts them with LINQ. OptiTime reduces the radius to 35-60 blocks (scaled by view distance) and replaces LINQ with an allocation-free partial selection sort. Field reads go through `FieldRefAccess` for zero overhead.
 
 ### Entity Animations
 
 **Target:** `EntityShapeRenderer.OnBeforeRender`
 
-Vanilla updates animation matrices for every visible entity every frame. OptiTime adds distance-based LOD: entities beyond 48 blocks update at half rate, and entities beyond 80 blocks update at quarter rate. These thresholds are conservative — animation quality is visually indistinguishable at those distances. Projectile entities (arrows, fishing bobbers) are exempt from LOD and always receive full updates to preserve physics interactions like rope/cloth systems.
+Vanilla updates animation matrices for every visible entity every frame. OptiTime adds distance-based LOD: entities beyond 48 blocks update at half rate, beyond 80 blocks at quarter rate. At those distances, the difference is invisible. Projectiles (arrows, bobbers) are exempt and always get full updates to preserve rope/cloth physics.
 
 ### Particles
 
 **Target:** Particle system spawn rate
 
-At very high view distances (384+ blocks), the particle system generates particles that are invisible to the player. OptiTime scales the particle budget: 75% at 384+ blocks view distance, 50% at 512+. Only affects spawn rate, not existing particles.
+At 384+ blocks view distance, the particle system generates particles no player can see. OptiTime scales spawn budgets: 75% at 384+, 50% at 512+. Affects spawn rate only, not existing particles.
 
 ### Occlusion Culling
 
 **Target:** `OcclusionCuller` enable gate
 
-Vanilla's occlusion culling system has overhead that isn't always justified. OptiTime dynamically enables/disables it based on view distance, clamped between 70 and 200 chunks. At low view distances the overhead isn't worth it; at very high distances it provides significant savings.
+Vanilla's occlusion culling has overhead that pays off only at certain view distances. OptiTime enables/disables it dynamically, clamped between 70 and 200 chunks. Below 70 the overhead exceeds savings; above 200 the savings dominate.
 
 ### Ambient Sounds
 
 **Target:** `AmbientSoundSystem` position updates
 
-Vanilla updates ambient sound source positions every tick. OptiTime only updates when the player has moved a meaningful distance (several blocks), with a fallback interval to prevent sounds from going stale. Eliminates unnecessary audio API calls.
+Vanilla updates ambient sound source positions every tick. OptiTime updates only when the player moves several blocks, with a 200ms fallback to prevent stale audio. Eliminates unnecessary audio API calls.
 
 ### Fly Sound
 
 **Target:** Fly buzz volume updates
 
-Similar to ambient sounds — vanilla recalculates fly buzz volume every frame. OptiTime only recalculates when the volume would actually change by a perceptible amount.
+Vanilla recalculates fly buzz volume every frame. OptiTime recalculates only when volume changes by a perceptible amount (>1%).
 
 ### GUI Manager
 
 **Target:** `GuiManager.OnFinalizeFrame`
 
-Vanilla iterates over open GUI dialogs using LINQ queries that allocate iterator objects every frame. OptiTime replaces this with a direct array-based iteration that allocates nothing. The render patch is on by default; the input patch is off by default because it's more likely to conflict with UI mods.
+Vanilla iterates open GUI dialogs using LINQ queries that allocate iterator objects every frame. OptiTime replaces these with direct array iteration. Zero allocations per frame. The render patch is on by default; the input patch defaults to off (higher conflict risk with UI mods).
 
-If another mod already patches `GuiManager.OnFinalizeFrame`, OptiTime auto-disables its GUI patch to avoid conflicts.
+If another mod patches `GuiManager.OnFinalizeFrame` first, OptiTime skips its GUI patch.
 
 ### Handbook
 
 **Target:** `CollectibleBehaviorHandbookTextAndExtraInfo.GetHandbookInfo`
 
-Vanilla recalculates item relationships (created by, used in, etc.) every time a handbook page is opened. OptiTime caches these relationships after an initial indexing pass at world load. The cache is invalidated when the item registry changes. This makes handbook pages load significantly faster, especially with large mod packs.
+Vanilla recalculates item relationships (created by, used in, etc.) every time you open a handbook page. OptiTime caches these after an initial async indexing pass at world load. The cache invalidates when the item registry changes. With large mod packs (200+ items), page loads drop from hundreds of milliseconds to single digits.
 
 ### Recipe Lookup
 
 **Target:** `InventoryCraftingGrid.FindMatchingRecipe`
 
-Vanilla iterates through all recipes on every crafting grid change. OptiTime adds three layers of optimization:
-1. **Previous-match fast path** — if the last successful recipe still matches, return it immediately
-2. **Positive cache** — exact grid states that previously matched are cached and revalidated before full search
-3. **Candidate narrowing** — recipes are filtered by ingredient presence before full matching, while preserving vanilla recipe order
+Vanilla iterates all recipes on every crafting grid change. OptiTime adds three layers:
+1. **Previous-match fast path** — last successful recipe still matches? Return it.
+2. **Positive cache** — grid states that previously matched are cached and revalidated.
+3. **Candidate narrowing** — filter recipes by ingredient presence before full matching; preserves vanilla recipe order.
 
-All three layers revalidate against vanilla logic to ensure correctness. If another mod patches the same recipe methods, OptiTime auto-disables the entire recipe optimization.
+All layers revalidate against vanilla logic. If narrowing finds no candidates but the grid has items, OptiTime falls through to vanilla as a safety net. If another mod patches recipe methods, the entire optimization disables.
 
 ### Background FPS Limiter
 
-**Target:** Frame rate cap when window is unfocused
+**Target:** Frame rate cap when unfocused
 
-When the game window loses focus, OptiTime drops the frame rate cap to a configurable value (default 20 FPS). This reduces CPU/GPU usage when the game is in the background.
+When the game window loses focus, OptiTime drops the cap to a configurable value (default 20 FPS). Cuts CPU/GPU usage while alt-tabbed.
 
 ### Weather Wind
 
 **Target:** `WeatherSystemClient.OnRenderFrame` wind speed lookups
 
-Vanilla calls `GetWindSpeedAt` twice per frame through a slow-access path involving region lookups and locks. The results are already lerp-smoothed, making per-frame updates redundant. OptiTime throttles these lookups to every 4th frame — the smoothed values continue updating every frame with the cached target.
+Vanilla calls `GetWindSpeedAt` twice per frame through a slow path involving region lookups and locks. The results are lerp-smoothed, making per-frame updates redundant. OptiTime throttles to every 4th frame. Smoothed values continue updating every frame from the cached target.
 
 ### Ticking Blocks
 
@@ -101,15 +101,15 @@ Vanilla allocates a new `BlockPos` for every ticking block on every particle tic
 
 **Target:** Frame rate limiting when VSync is off
 
-Vanilla uses a simple `Thread.Sleep` for frame limiting, which has ~15ms granularity on Windows. OptiTime replaces this with a hybrid approach: sleep for the bulk of the wait time, then yield/spin for the remainder. This produces much more consistent frame times and eliminates the micro-stutter that coarse sleep causes.
+Vanilla uses `Thread.Sleep` for frame limiting (~15ms granularity on Windows). OptiTime replaces this with a hybrid: sleep for the bulk, yield/spin for the remainder. Frame times become consistent and the micro-stutter from coarse sleep disappears.
 
-A safety prefix on `FrameProfilerUtil.Leave()` guards against a vanilla race condition where the profiler's internal state can be null if profiling is toggled mid-frame. The longer frame pacing wait widens the window for this race, so the guard is applied alongside the pacing patch.
+A safety prefix on `FrameProfilerUtil.Leave()` guards a vanilla race condition where the profiler can be null if toggled mid-frame. The longer pacing wait widens this window, so the guard ships alongside the pacing patch.
 
 ### TranslationService Thread-Safety Fix
 
-**Target:** `TranslationService.HasTranslation` — `notFound` HashSet
+**Target:** `TranslationService.HasTranslation`
 
-Vanilla tracks missing translation keys in a plain `HashSet<string>` to deduplicate "lang key not found" log messages. However, the game calls `CreativeTab.CreateSearchCache` on a background thread during world load, which ends up calling `HasTranslation` and writing to that `HashSet` concurrently with the main thread. Since `HashSet` is not thread-safe, this causes an `InvalidOperationException` crash on some mod configurations. OptiTime replaces the `HashSet.Add` call with a `ConcurrentDictionary.TryAdd` via transpiler — same semantics, zero crash risk. This fix is always active and has no config toggle.
+Vanilla tracks missing translation keys in a `HashSet<string>`. The game also calls `CreativeTab.CreateSearchCache` on a background thread during world load, which writes to that `HashSet` concurrently. `HashSet` is not thread-safe; this causes `InvalidOperationException` crashes with large mod packs. OptiTime replaces the `HashSet.Add` with `ConcurrentDictionary.TryAdd` via transpiler. Same semantics, zero crash risk. Always active, no config toggle.
 
 ### Shadow PCF Reduction
 
@@ -127,38 +127,38 @@ Vanilla discards shadow map fragments with alpha below 0.02. This means nearly e
 
 **Target:** `ChunkRenderer.RenderShadow` — BlendNoCull pass in far cascade
 
-Vanilla renders all vegetation (leaves, tall grass, flowers) into both shadow cascades at full detail. This is the most expensive part of shadow rendering — alpha-tested geometry with backface culling disabled. OptiTime skips the BlendNoCull render pass in the far shadow cascade via transpiler. Leaf and grass shadows at 150+ blocks are invisible to the player anyway. Opaque geometry (trunks, blocks) still casts shadows normally. Configurable via `ShadowFarVegetationCullEnabled` and `.optitime shadowveg on/off`.
+Vanilla renders all vegetation (leaves, grass, flowers) into both shadow cascades at full detail. Alpha-tested geometry with backface culling disabled is the most expensive part of shadow rendering. OptiTime skips the BlendNoCull pass in the far cascade via transpiler. Leaf and grass shadows at 150+ blocks are invisible anyway. Opaque geometry (trunks, blocks) still casts shadows. Configurable via `ShadowFarVegetationCullEnabled`.
 
 ### Entity Interpolation
 
 **Target:** `EntityBehaviorInterpolatePosition.OnReceivedServerPos`
 
-Vanilla interpolates remote entity positions using a queue with recursive drain at 20+ entries — when packets pile up (network burst, lag spike), it teleports the entity to the latest position in one frame. OptiTime replaces this with graduated flood protection:
+Vanilla interpolates remote entity positions with a queue that recursively drains at 20+ entries. When packets pile up (lag spike), the entity teleports in one frame. OptiTime replaces this with graduated flood protection:
 
-- **15–50 queued snapshots:** accelerated playback (up to 4× speed) — entity catches up smoothly
-- **50+ queued snapshots:** hard teleport (same as vanilla, but at a higher threshold)
+- **15-50 queued snapshots:** accelerated playback (up to 4x speed), smooth catch-up
+- **50+ queued snapshots:** hard teleport (same as vanilla but at a higher threshold)
 
-This avoids the jarring teleport that vanilla triggers at just 20 queued packets while still preventing unbounded queue growth. In singleplayer, entity positions are already authoritative and this optimization has no effect.
+Avoids the jarring teleport vanilla triggers at just 20 packets while preventing unbounded queue growth. In singleplayer, positions are authoritative and this has no effect.
 
 ### Repulse Agents
 
 **Target:** `EntityBehaviorRepulseAgents.OnGameTick`
 
-Vanilla runs entity separation logic (push entities apart to prevent overlap) for every entity every tick. On client, non-player entities only check repulsion against the player — an O(1) operation per entity. OptiTime skips this entirely for non-player entities beyond 64 blocks from the player, since repulsion at that distance has zero visual effect. The player entity's own WalkEntities query (which handles all nearby repulsion) is never skipped. With 200+ creatures loaded, 60-70% are typically beyond 64 blocks.
+Vanilla runs entity separation logic for every entity every tick. On client, non-player entities check repulsion only against the player (O(1) per entity). OptiTime skips this for non-player entities beyond 64 blocks. Repulsion at that distance has zero visual effect. The player entity's own WalkEntities query (handling all nearby repulsion) is never skipped. With 200+ creatures loaded, 60-70% are beyond 64 blocks.
 
 ## Safety model
 
-### At startup
+### Startup validation
 
-Each Harmony patch checks that its target method exists and has the expected signature. If the game updated and a method changed, the patch isn't applied. The optimization stays disabled and vanilla code runs normally.
+Each Harmony patch verifies its target method exists with the expected signature. If the game updated and a method changed, the patch stays disabled. Vanilla code runs.
 
 ### Conflict detection
 
-Before applying patches, OptiTime checks if another mod has already patched the same method. If so, OptiTime skips its patch to avoid unpredictable interactions. This is logged so the user knows what happened.
+Before patching, OptiTime checks if another mod already patched the same method. If so, OptiTime skips that patch. A log entry records what happened.
 
 ### Shader fallback
 
-If Ancestral Bliss Shaders, Volumetric Shading Refreshed, or CoriaenderShaders is detected, OptiTime doesn't load its shader file replacements. Code optimizations remain active. The blur optimization has its own independent toggle (`.optitime blur on/off`).
+If Ancestral Bliss, Volumetric Shading Refreshed, or CoriaenderShaders is detected, OptiTime skips shader file replacements. Code optimizations stay active. Blur has its own independent toggle.
 
 ## Measured Performance (v1.5.9)
 
@@ -180,10 +180,10 @@ All measurements captured via the built-in diagnostic framework (`.optitime diag
 | Background FPS | ~27 fps unfocused vs 60+ focused | ~55% less work |
 | Frame Pacing | 461 precise frames, avg overshoot 0.40ms | 100% precise |
 
-### How to measure yourself
+### Measure it yourself
 
-1. `.optitime diag all on` — enables counters (zero cost when off)
-2. Play normally for 3-5 minutes
-3. `.optitime diag all dump` — outputs results to chat and `client-main.log`
+1. `.optitime diag all on` — enable counters (zero cost when off)
+2. Play 3-5 minutes
+3. `.optitime diag all dump` — results go to chat and `client-main.log`
 
-Counters use `Interlocked` operations for thread safety. Overhead when enabled: <0.3% CPU.
+Counters use `Interlocked` operations. Overhead when enabled: <0.3% CPU.
