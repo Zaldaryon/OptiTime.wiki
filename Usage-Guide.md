@@ -111,6 +111,7 @@ Zero runtime cost when disabled (single volatile bool check per hot-path entry).
 | `shaders` | Shader replacements (chunkliquid, chunkshadowmap) |
 | `shadowentity` | Entity shadow distance cull |
 | `shadowveg` | Shadow far vegetation cull |
+| `suppress` | Hide compatibility messages in chat on world load |
 | `tickingblocks` | Ticking blocks GC reduction |
 | `weatherwind` | Weather wind speed throttle |
 
@@ -155,6 +156,7 @@ Created automatically on first startup. Default config:
 | `WeatherWindOptimizations` | `true` | Throttle wind speed lookups from every frame to every 4th frame |
 | `TickingBlocksOptimizations` | `true` | Reuse BlockPos in particle tick loop to reduce GC pressure |
 | `ShadowFarVegetationCullEnabled` | `true` | Skip vegetation in far shadow cascade to reduce shadow cost |
+| `SuppressCompatibilityMessages` | `false` | Hide mod conflict chat notifications on world load (info still logged) |
 
 All changes require a game restart.
 
