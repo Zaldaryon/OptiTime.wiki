@@ -119,7 +119,7 @@ Zero runtime cost when disabled (single volatile bool check per hot-path entry).
 
 ### ConfigLib GUI (optional)
 
-If [ConfigLib](https://mods.vintagestory.at/configlib) is installed, use `.configlib` to open a GUI for OptiTime settings. ConfigLib is not required.
+If [ConfigLib](https://mods.vintagestory.at/configlib) is installed, use `.configlib` to open a GUI for OptiTime settings. ConfigLib treats these settings as client-side, so multiplayer players can edit their local configuration without the `controlserver` privilege. Changes are saved immediately; settings applied during startup take effect after restarting. ConfigLib is not required.
 
 ### Manual configuration (OptiTime.json)
 

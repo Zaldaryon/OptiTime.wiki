@@ -2,7 +2,7 @@
 
 Client-side performance optimizations for Vintage Story. Shader cuts, entity animation LOD, frame pacing, recipe caching, and 15+ other individually toggleable patches.
 
-**Current version: v1.5.14** | Vintage Story 1.22.0+
+**Current version: v1.5.15** | Vintage Story 1.22.0+
 
 ## Optimizations
 - Shader rewrites (Blur, Liquid Droplets, Shadow Alpha)
