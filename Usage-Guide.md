@@ -88,6 +88,8 @@ Per-optimization diagnostic counters. Measures cache hit rates, cull percentages
 .optitime diag recipe dump  # print recipe cache stats
 ```
 
+Dumping a module that was never enabled prints a hint to run `.optitime diag <module> on` first (instead of showing all-zero counters).
+
 Zero runtime cost when disabled (single volatile bool check per hot-path entry).
 
 ### Available optimization names
