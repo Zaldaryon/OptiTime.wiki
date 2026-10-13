@@ -1,29 +1,16 @@
 # OptiTime
 
-Client-side performance optimizations for Vintage Story. Shader cuts, entity animation LOD, frame pacing, recipe caching, and 15+ other individually toggleable patches.
+OptiTime is a client-side optimization mod for Vintage Story 1.22.0 and newer. The current version is **1.5.16**.
 
-**Current version: v1.5.16** | Vintage Story 1.22.0+ (verified up to 1.22.6)
+Start here for [installation, commands, configuration, and troubleshooting](Usage-Guide), or check [known mod interactions](Mod-Compatibility) before changing your mod list.
 
-## Optimizations
-- Shader rewrites (Blur, Liquid Droplets, Shadow Alpha)
-- Entity animation distance LOD
-- Entity shadow distance culling
-- Dynamic light view-distance culling
-- Precise frame pacing (VSync off, Windows)
-- Handbook and recipe lookup caching
-- Weather wind throttle, ticking blocks GC reduction
-- Entity interpolation smoothing (multiplayer)
-- Repulse agents distance cull
-- Shadow far vegetation cull
-- Background FPS limiter
+## What it can optimize
 
-Each optimization auto-disables on Harmony conflict.
+OptiTime includes controls for shaders, entity animation, dynamic lights, frame pacing, background FPS, GUI rendering, handbook and recipe lookups, particles, shadows, and other client workloads. Most options can be enabled or disabled individually in game.
 
-## Pages
-- [Usage Guide](Usage-Guide): installation, commands, configuration, troubleshooting
-- [How It Works](How-It-Works): technical details for each optimization
-- [Mod Compatibility](Mod-Compatibility): 100+ mods tested, known conflicts, auto-detection
+When a conflict is detected, OptiTime disables the affected optimization and reports the reason. Other independent options remain available.
 
 ## Related mods
+
 - [Synergy](https://github.com/Zaldaryon/Synergy): server-side performance and fluidity
 - [Tungsten](https://github.com/Zaldaryon/Tungsten): server-side allocation reduction
