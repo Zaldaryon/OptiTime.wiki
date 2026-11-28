@@ -28,6 +28,7 @@ singleplayer and multiplayer.
 | `.optitime profile on/off/dump/reset` | Start or stop profiling, print collected data, or clear it. |
 | `.optitime diag` | List available diagnostic counters. |
 | `.optitime diag <module> on/off/dump/reset` | Control and print counters for one module. |
+| `.optitime diag all on/off/dump/reset` | Control and print counters for every module at once. |
 
 Most option changes require a game restart. The command response tells you when
 to restart. The `suppress` option changes compatibility messages without a
@@ -36,12 +37,19 @@ restart.
 ### Option names
 
 `ambientsound`, `bgfps`, `blur`, `dynlights`, `entityanim`, `entityinterp`,
-`flysound`, `framepace`, `guimgr`, `handbook`, `occlusion`, `particles`,
-`recipe`, `repulseagents`, `shaders`, `shadowentity`, `shadowveg`, `suppress`,
-`tickingblocks`, `weatherwind`.
+`entityshape`, `flysound`, `framepace`, `guimgr`, `handbook`, `occlusion`,
+`particles`, `recipe`, `repulseagents`, `shaders`, `shadowentity`, `shadowveg`,
+`suppress`, `tickingblocks`, `weatherwind`.
 
 For example, `.optitime bgfps off` disables the background FPS limit. Run
 `.optitime bgfps` to see the option description.
+
+`entityshape` spreads outfit and gear changes of many creatures over several
+frames, so a group changing at once does not stall a single frame.
+
+`framepace` runs only on Windows. On Linux and macOS it stays off for the
+session even when enabled in the configuration, and its diagnostic module is
+listed as unavailable.
 
 ## Configuration
 

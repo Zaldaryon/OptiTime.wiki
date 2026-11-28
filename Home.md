@@ -6,7 +6,7 @@ Start here for [installation, commands, configuration, and troubleshooting](Usag
 
 ## What it can optimize
 
-OptiTime includes controls for shaders, entity animation, dynamic lights, frame pacing, background FPS, GUI rendering, handbook and recipe lookups, particles, shadows, and other client workloads. Most options can be enabled or disabled individually in game.
+OptiTime includes controls for shaders, entity animation and reshapes, dynamic lights, frame pacing, background FPS, GUI rendering, handbook and recipe lookups, particles, shadows, and other client workloads. Most options can be enabled or disabled individually in game.
 
 When a conflict is detected, OptiTime disables the affected optimization and reports the reason. Other independent options remain available.
 
